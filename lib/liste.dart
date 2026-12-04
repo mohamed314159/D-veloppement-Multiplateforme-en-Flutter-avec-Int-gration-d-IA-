@@ -1,7 +1,10 @@
 //(TODO)
-import 'package:flutter/material.dart';
-import 'package:vetements/Vetement.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
+
+import 'vetement.dart' as v;
 import 'globals.dart';
 
 class routeListe extends StatelessWidget {
@@ -9,23 +12,35 @@ class routeListe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //items = ;
+    
+    List<Uint8List> img = [];
+    for (int i = 0; i < Globals.liste.length; i++) {
+      img.add(base64.decode(Globals.liste[i].image));
+    }
+    List<String> li = [];
+    for (int i = 0; i < Globals.liste.length; i++) {
+      li.add(Globals.liste[i].prix.toString());
+    }
+    //Image.memory(decodedImage)
     return Scaffold(
       //(TODO) a chaque load du site verifie si user sinon /login
       //(TODO) a chaque load de cette page mettre a jour
-      // la variable vetements de la bd
+      // la variable vetements à partir de la bd
+      // (TODO) A chaque load de cette page mettre a jour la variable
+      //panier a partir de la bd a partir du user connecte
       appBar: AppBar(title: const Text("")),
       body: Column(
         children: [
           Text("liste"),
           //(DONE)Boucler sur la variable gloabal vetement
-          ListView.builder(
-            itemCount: Globals.liste.length,
-            itemBuilder: (context, i) {
-              return ListView(
+          Expanded(
+            child: ListView.builder(
+              itemCount: Globals.liste.length,
+              itemBuilder: (context, i) {
+                /*return ListView(
                 children: <Widget>[
-                  ListTile(title: Text(Globals.liste[i].image)),
-                  ListTile(title: Text(Globals.liste[i].image)),
+                  ListTile(title: Image.memory(img[i])),
+                  //ListTile(title: Text(Globals.liste[i].image)),
                   ListTile(title: Text(Globals.liste[i].titre)),
                   ListTile(title: Text(Globals.liste[i].taille)),
                   ListTile(title: Text(Globals.liste[i].prix as String)),
@@ -39,8 +54,25 @@ class routeListe extends StatelessWidget {
                     ),
                   ),
                 ],
-              );
-            },
+              );*/
+                return Column(
+                  children: [
+                    Image.memory(img[i]),
+                    //Text(Globals.liste[i].image),
+                    Text(Globals.liste[i].titre),
+                    Text(Globals.liste[i].taille),
+                    Text(li[i]),
+                    ElevatedButton(
+                      child: const Text('Detail'),
+                      onPressed: () {
+                        Globals.indice = i;
+                        Navigator.pushNamed(context, '/detail');
+                      },
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),

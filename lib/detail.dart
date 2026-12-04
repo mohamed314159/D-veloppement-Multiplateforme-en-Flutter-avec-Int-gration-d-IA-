@@ -1,4 +1,7 @@
 //(TODO)
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'globals.dart';
@@ -8,26 +11,33 @@ class routeDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Uint8List img = base64Decode(Globals.liste[Globals.indice].image);
+    String li = Globals.liste[Globals.indice].prix.toString();
     return Scaffold(
       //(TODO) a chaque load du site verifie si user sinon /login
       appBar: AppBar(title: const Text("")),
       body: Column(
         children: [
-          //(TODO) mettre les infos du vetement dans vetements
-          //d'indice indice
-          Text("Titre"),
+          Text("Titre:", style: TextStyle(fontWeight: FontWeight.bold)),
           Text(Globals.liste[Globals.indice].titre),
-          Text("image"),
-          Text(Globals.liste[Globals.indice].image),
-          //(TODO) je ne pense pas que l'image va s'afficher
-          Text("Categorie"),
+          Text("Image:", style: TextStyle(fontWeight: FontWeight.bold)),
+          Image.memory(img),
+          //Text(Globals.liste[Globals.indice].image),
+          //(DONE) je ne pense pas que l'image va s'afficher
+          Text("Categorie:", style: TextStyle(fontWeight: FontWeight.bold)),
           Text(Globals.liste[Globals.indice].categorie),
-          Text("Taille"),
+          Text("Taille:", style: TextStyle(fontWeight: FontWeight.bold)),
           Text(Globals.liste[Globals.indice].taille),
-          Text("Marque"),
+          Text("Marque:", style: TextStyle(fontWeight: FontWeight.bold)),
           Text(Globals.liste[Globals.indice].marque),
-          Text("Prix"),
-          Text(Globals.liste[Globals.indice].prix as String),
+          Text("Prix:", style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(li),
+          ElevatedButton(
+                      child: const Text('Ajouter au panier'),
+                      onPressed: () {
+                        Globals.panier.add(Globals.liste[Globals.indice]);
+                        //(TODO) Sauvegarder immediatement le panier dans la bd
+                      }),
           ElevatedButton(
             child: const Text('retour'),
             onPressed: () {

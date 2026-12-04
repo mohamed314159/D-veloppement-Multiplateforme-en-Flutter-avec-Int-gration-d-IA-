@@ -6,23 +6,27 @@ class routeAjout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+  
+
     return Scaffold(
       //(TODO) a chaque load du site verifie si user sinon /login
+      //(TODO) a chaque load mettre le panier a jour depuis la bd
+      //(TODO) a chaque load mettre les vetements a jour depuis la bd
       appBar: AppBar(title: const Text("")),
       body: Column(
         children: [
-          Text("Titre"),
+          Text("Titre", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(),
-          Text("Image"),
+          Text("Image", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(),
           //(TODO)l'utilisateur donne le path mais doit être mis en base 64
-          Text("Categorie"),
+          Text("Categorie", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(),
-          Text("Taille"),
+          Text("Taille", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(),
-          Text("Marque"),
+          Text("Marque", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(),
-          Text("Prix"),
+          Text("Prix", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(), //(TODO) clavier adapté au prix
 
           ElevatedButton(

@@ -11,21 +11,25 @@ class routeProfil extends StatelessWidget {
       appBar: AppBar(title: const Text("")),
       body: Column(
         children: [
-          Text("profil"),
-          Text("Login"),
+          Text("Page de vôtre profil achat en ligne.", style: TextStyle(fontWeight: FontWeight.bold)),
+          Text("Login", style: TextStyle(fontWeight: FontWeight.bold)),
           //(TODO) remplir les textes field avec les valeurs appropriées
-          TextField(/*value = user.login*/), //(TODO) rendre impossible à modifier
-          Text("Password"),
+          TextField(
+            /*value = user.login*/
+          ), //(TODO) rendre impossible à modifier
+          Text("Password", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(/*value = user.password*/), //(TODO) rendre offusqué
-          Text("Anniversaire"),
-          TextField(/*value = user.anniversaire*/), //(TODO) date avec calendrier
-          Text("Addresse"),
+          Text("Anniversaire", style: TextStyle(fontWeight: FontWeight.bold)),
+          TextField(
+            /*value = user.anniversaire*/
+          ), //(TODO) date avec calendrier
+          Text("Addresse", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(/*value = user.addresse*/),
-          Text("Code postal"),
+          Text("Code postal", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(
             /*value = user.codepostal,*/
           ), //clavier acceptant que les nombres
-          Text("Ville"),
+          Text("Ville", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(/*value = user.ville*/),
           ElevatedButton(
             child: const Text('Valider'),
