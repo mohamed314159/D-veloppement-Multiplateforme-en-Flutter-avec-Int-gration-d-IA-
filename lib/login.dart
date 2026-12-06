@@ -12,9 +12,13 @@ class routeLogin extends State<LoginForm> {
 
   @override
   void dispose() {
-    // Clean up the controller when the widget is disposed.
     myController.dispose();
     super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(controller: myController);
   }
 
   @override
@@ -23,10 +27,10 @@ class routeLogin extends State<LoginForm> {
       new v.Vetement(
         0,
         "R0lGODlhAQABAIEAAAAAAAAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAgEAAEEBAA7",
-        "sartre",
-        "mdr",
-        "jpp",
-        "qqchose",
+        "a",
+        "b",
+        "c",
+        "",
         0,
       ),
     );
