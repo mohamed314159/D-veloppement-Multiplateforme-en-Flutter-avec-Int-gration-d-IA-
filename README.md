@@ -16,4 +16,4 @@ Commit: utilisation moyenne d'IA 
 Generation d'un fichier html guide pour compléter des (todo) que j'ai tapé moi même, cela inclu la partie firebase avec les actions de base de donnée et des choses complexes
 
 Commit: utilisation forte d'IA
-j'ai demandé à l'ia d'utiliser le même style css d'un projet github qu'elle a recherché elle meme un github utilisant flutter pour faire une store 
+j'ai demandé à l'ia d'utiliser le même style css d'un projet github qu'elle a recherché elle meme un github abuanwar072/E-commerce-App-UI-Flutter utilisant flutter pour faire une store 
