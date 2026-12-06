@@ -7,7 +7,7 @@ Utilisateur: youssef
 password: youu
 
 Faute de temps, je n'ai pas fait la partie IA du projet
-J'ai utilisé claude pour:
+J'ai utilisé claude différemment dans les commits suivants:
 Commit: "utilisation faible d' IA"
 Des questions sur flutter, des recherches sur documentation, aide au débogage
 j'avais réussi à finir pas mal de choses environ les 2 tiers du mvp
