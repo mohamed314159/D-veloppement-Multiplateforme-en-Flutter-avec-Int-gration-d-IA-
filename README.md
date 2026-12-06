@@ -1,17 +1,19 @@
-# vetements
 
-A new Flutter project.
 
-## Getting Started
+Utilisateur: mohamed
+password: meed
+ou
+Utilisateur: youssef
+password: youu
 
-This project is a starting point for a Flutter application.
+Faute de temps, je n'ai pas fait la partie IA du projet
+J'ai utilisé claude pour:
+Commit: "utilisation faible d' IA"
+Des questions sur flutter, des recherches sur documentation, aide au débogage
+j'avais réussi à finir pas mal de choses environ les 2 tiers du mvp
 
-A few resources to get you started if this is your first Flutter project:
+Commit: utilisation moyenne d'IA 
+Generation d'un fichier html guide pour compléter des (todo) que j'ai tapé moi même, cela inclu la partie firebase avec les actions de base de donnée et des choses complexes
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Commit: utilisation forte d'IA
+j'ai demandé à l'ia d'utiliser le même style css d'un projet github qu'elle a recherché elle meme un github utilisant flutter pour faire une store 
