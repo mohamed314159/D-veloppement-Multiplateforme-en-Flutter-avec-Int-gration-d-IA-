@@ -8,6 +8,7 @@ import 'TextField/loginForm.dart';
 import 'globals.dart';
 import 'user.dart';
 import 'vetement.dart' as v;
+import 'style.dart';
 
 class routeLogin extends StatelessWidget {
   const routeLogin({Key? key}) : super(key: key);
@@ -40,7 +41,10 @@ class routeLogin extends StatelessWidget {
     */
     return Scaffold(
       appBar: AppBar(title: const Text("")),
-      body: Column(
+      body: Padding(
+        padding: const EdgeInsets.all(marge),
+        child: Column(
+        spacing: 6,
         children: [
           //text login
           Text("Login"),
@@ -66,6 +70,7 @@ class routeLogin extends StatelessWidget {
             },
           ),
         ],
+      ),
       ),
     );
   }

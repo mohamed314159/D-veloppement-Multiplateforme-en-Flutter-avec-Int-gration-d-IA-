@@ -13,6 +13,7 @@ import 'bd.dart';
 import 'globals.dart';
 import 'login.dart';
 import 'user.dart';
+import 'style.dart';
 
 class routeProfil extends StatelessWidget {
   const routeProfil({Key? key}) : super(key: key);
@@ -33,7 +34,10 @@ class routeProfil extends StatelessWidget {
     ProfilForm.ville.text = Globals.current.ville;
     return Scaffold(
       appBar: AppBar(title: const Text("")),
-      body: Column(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(marge),
+        child: Column(
+        spacing: 2,
         children: [
           Text(
             "Page de vôtre profil achat en ligne.",
@@ -115,6 +119,7 @@ class routeProfil extends StatelessWidget {
           ),
         ],
       ),
+      ),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(
@@ -132,7 +137,7 @@ class routeProfil extends StatelessWidget {
           ),
         ],
         currentIndex: 2,
-        selectedItemColor: Colors.amber[800],
+        selectedItemColor: couleurPrincipale,
         onTap: (index) {
           if (index == 0) {
             Navigator.pushNamed(context, '/liste');

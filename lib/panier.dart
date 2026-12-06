@@ -8,6 +8,7 @@ import 'dart:typed_data';
 // ignore: unused_import
 import 'login.dart';
 import 'globals.dart';
+import 'style.dart';
 
 class routePanier extends StatelessWidget {
   const routePanier({Key? key}) : super(key: key);
@@ -57,7 +58,16 @@ class routePanier extends StatelessWidget {
                   itemBuilder: (context, i) {
                     return Column(
                       children: [
-                        Image.memory(img[i]),
+                        Container(
+                          height: 160,
+                          margin: const EdgeInsets.only(top: marge),
+                          padding: const EdgeInsets.all(marge),
+                          decoration: BoxDecoration(
+                            color: couleurVetement(i),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Image.memory(img[i]),
+                        ),
                         //Text(Globals.liste[i].image),
                         if (Globals.panier[i].id != 0)
                           Text(Globals.panier[i].titre),
@@ -84,7 +94,8 @@ class routePanier extends StatelessWidget {
                 "Total de tout les vêtements du panier :",
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              Text(totals),
+              Text(totals, style: const TextStyle(fontSize: 22)),
+              const SizedBox(height: marge),
             ],
           );
         },
@@ -105,7 +116,7 @@ class routePanier extends StatelessWidget {
           ),
         ],
         currentIndex: 1,
-        selectedItemColor: Colors.amber[800],
+        selectedItemColor: couleurPrincipale,
         onTap: (index) {
           if (index == 0) {
             Navigator.pushNamed(context, '/liste');

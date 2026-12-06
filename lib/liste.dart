@@ -8,6 +8,7 @@ import 'package:vetements/bd.dart';
 import 'vetement.dart' as v;
 import 'globals.dart';
 import 'login.dart';
+import 'style.dart';
 
 class routeListe extends StatelessWidget {
   const routeListe({Key? key}) : super(key: key);
@@ -54,7 +55,15 @@ class routeListe extends StatelessWidget {
                   itemBuilder: (context, i) {
                     return Column(
                       children: [
-                        Image.memory(img[i]),
+                        Container(
+                          height: 220,
+                          padding: const EdgeInsets.all(marge),
+                          decoration: BoxDecoration(
+                            color: couleurVetement(i),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Image.memory(img[i]),
+                        ),
                         //Text(Globals.liste[i].image),
                         Text(Globals.liste[i].titre),
                         Text(Globals.liste[i].taille),
@@ -66,6 +75,7 @@ class routeListe extends StatelessWidget {
                             Navigator.pushNamed(context, '/detail');
                           },
                         ),
+                        const SizedBox(height: marge),
                       ],
                     );
                   },
@@ -91,7 +101,7 @@ class routeListe extends StatelessWidget {
             icon: Icon(Icons.bungalow_sharp),
           ),
         ],
-        selectedItemColor: Colors.amber[800],
+        selectedItemColor: couleurPrincipale,
         onTap: (index) {
           if (index == 0) {
             Navigator.pushNamed(context, '/liste');

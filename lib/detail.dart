@@ -8,6 +8,7 @@ import 'package:vetements/bd.dart';
 // ignore: unused_import
 import 'login.dart';
 import 'globals.dart';
+import 'style.dart';
 
 class routeDetail extends StatelessWidget {
   const routeDetail({Key? key}) : super(key: key);
@@ -22,12 +23,23 @@ class routeDetail extends StatelessWidget {
     String li = Globals.liste[Globals.indice].prix.toString();
     return Scaffold(
       appBar: AppBar(title: const Text("")),
-      body: Column(
+      body: Center(
+        child: SingleChildScrollView(
+        child: Column(
+        spacing: 4,
         children: [
           Text("Titre:", style: TextStyle(fontWeight: FontWeight.bold)),
           Text(Globals.liste[Globals.indice].titre),
           Text("Image:", style: TextStyle(fontWeight: FontWeight.bold)),
-          Image.memory(img),
+          Container(
+            height: 250,
+            padding: const EdgeInsets.all(marge),
+            decoration: BoxDecoration(
+              color: couleurVetement(Globals.indice),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Image.memory(img),
+          ),
           //Text(Globals.liste[Globals.indice].image),
           //(DONE) je ne pense pas que l'image va s'afficher
           Text("Categorie:", style: TextStyle(fontWeight: FontWeight.bold)),
@@ -54,6 +66,8 @@ class routeDetail extends StatelessWidget {
             },
           ),
         ],
+      ),
+      ),
       ),
     );
   }

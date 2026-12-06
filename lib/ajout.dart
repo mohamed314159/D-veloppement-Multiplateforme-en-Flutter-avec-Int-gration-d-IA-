@@ -13,6 +13,7 @@ import 'TextField/ajoutForm.dart';
 import 'bd.dart';
 import 'login.dart';
 import 'vetement.dart';
+import 'style.dart';
 
 class routeAjout extends StatelessWidget {
   const routeAjout({Key? key}) : super(key: key);
@@ -29,7 +30,10 @@ class routeAjout extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text("")),
-      body: Column(
+      body: Padding(
+        padding: const EdgeInsets.all(marge),
+        child: Column(
+        spacing: 6,
         children: [
           Text("Titre", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(controller: AjoutForm.titre),
@@ -91,6 +95,7 @@ class routeAjout extends StatelessWidget {
             },
           ),
         ],
+      ),
       ),
     );
   }
