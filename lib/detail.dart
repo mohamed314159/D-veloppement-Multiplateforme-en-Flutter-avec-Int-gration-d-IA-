@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:vetements/bd.dart';
 
+// ignore: unused_import
+import 'login.dart';
 import 'globals.dart';
 
 class routeDetail extends StatelessWidget {
@@ -11,10 +14,13 @@ class routeDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    //(DONE) a chaque load du site verifie si user sinon /login
+    if (Globals.current.login == "") {
+      return const routeLogin();
+    }
     Uint8List img = base64Decode(Globals.liste[Globals.indice].image);
     String li = Globals.liste[Globals.indice].prix.toString();
     return Scaffold(
-      //(TODO) a chaque load du site verifie si user sinon /login
       appBar: AppBar(title: const Text("")),
       body: Column(
         children: [
@@ -33,14 +39,17 @@ class routeDetail extends StatelessWidget {
           Text("Prix:", style: TextStyle(fontWeight: FontWeight.bold)),
           Text(li),
           ElevatedButton(
-                      child: const Text('Ajouter au panier'),
-                      onPressed: () {
-                        Globals.panier.add(Globals.liste[Globals.indice]);
-                        //(TODO) Sauvegarder immediatement le panier dans la bd
-                      }),
+            child: const Text('Ajouter au panier'),
+            onPressed: () {
+              Globals.panier.add(Globals.liste[Globals.indice]);
+              //(DONE) Sauvegarder immediatement le panier dans la bd
+            },
+          ),
           ElevatedButton(
             child: const Text('retour'),
-            onPressed: () {
+            onPressed: () async {
+              Globals.panier.add(Globals.liste[Globals.indice]);
+              await sauverPanier();
               Navigator.pushNamed(context, '/liste');
             },
           ),

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "121662908864",
+    "project_id": "flutter-vetements",
+    "storage_bucket": "flutter-vetements.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:121662908864:android:d7956bc61604c4cb158025",
+        "android_client_info": {
+          "package_name": "com.example.vetements"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBMBBpa7gz41v03HyUAf39RuSOQ3UEE4EM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

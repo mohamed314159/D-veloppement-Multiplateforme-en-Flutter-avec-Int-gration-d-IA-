@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
 
 class User {
-  int id;
+  String id;
   String login;
-  String password; //?
-  // ignore: non_constant_identifier_names
-  DateTime anniversaire;
+  String password;
+  DateTime? anniversaire;
   String adresse;
   String codePostal;
   String ville;

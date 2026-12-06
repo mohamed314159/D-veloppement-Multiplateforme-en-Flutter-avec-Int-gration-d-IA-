@@ -3,78 +3,77 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:vetements/bd.dart';
 
 import 'vetement.dart' as v;
 import 'globals.dart';
+import 'login.dart';
 
 class routeListe extends StatelessWidget {
   const routeListe({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    
-    List<Uint8List> img = [];
-    for (int i = 0; i < Globals.liste.length; i++) {
-      img.add(base64.decode(Globals.liste[i].image));
+    //(DONE) a chaque load du site verifie si user sinon /login
+
+    if (Globals.current.login == "") {
+      return const routeLogin();
     }
-    List<String> li = [];
-    for (int i = 0; i < Globals.liste.length; i++) {
-      li.add(Globals.liste[i].prix.toString());
-    }
+
     //Image.memory(decodedImage)
     return Scaffold(
-      //(TODO) a chaque load du site verifie si user sinon /login
       //(TODO) a chaque load de cette page mettre a jour
       // la variable vetements à partir de la bd
       // (TODO) A chaque load de cette page mettre a jour la variable
       //panier a partir de la bd a partir du user connecte
       appBar: AppBar(title: const Text("")),
-      body: Column(
-        children: [
-          Text("liste"),
-          //(DONE)Boucler sur la variable gloabal vetement
-          Expanded(
-            child: ListView.builder(
-              itemCount: Globals.liste.length,
-              itemBuilder: (context, i) {
-                /*return ListView(
-                children: <Widget>[
-                  ListTile(title: Image.memory(img[i])),
-                  //ListTile(title: Text(Globals.liste[i].image)),
-                  ListTile(title: Text(Globals.liste[i].titre)),
-                  ListTile(title: Text(Globals.liste[i].taille)),
-                  ListTile(title: Text(Globals.liste[i].prix as String)),
-                  ListTile(
-                    title: ElevatedButton(
-                      child: const Text('Detail'),
-                      onPressed: () {
-                        Globals.indice = i;
-                        Navigator.pushNamed(context, '/detail');
-                      },
-                    ),
-                  ),
-                ],
-              );*/
-                return Column(
-                  children: [
-                    Image.memory(img[i]),
-                    //Text(Globals.liste[i].image),
-                    Text(Globals.liste[i].titre),
-                    Text(Globals.liste[i].taille),
-                    Text(li[i]),
-                    ElevatedButton(
-                      child: const Text('Detail'),
-                      onPressed: () {
-                        Globals.indice = i;
-                        Navigator.pushNamed(context, '/detail');
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
+      body: FutureBuilder(
+        future: chargerTout(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return Text("chargement...");
+          }
+          if (snapshot.hasError) {
+            return Text("erreur : ${snapshot.error}");
+          }
+          List<Uint8List> img = [];
+          for (int i = 0; i < Globals.liste.length; i++) {
+            img.add(base64.decode(Globals.liste[i].image));
+          }
+          List<String> li = [];
+          for (int i = 0; i < Globals.liste.length; i++) {
+            li.add(Globals.liste[i].prix.toString());
+          }
+          return Column(
+            children: [
+              Text("liste"),
+              //(DONE)Boucler sur la variable gloabal vetement
+              Expanded(
+                child: ListView.builder(
+                  itemCount: Globals.liste.length,
+                  itemBuilder: (context, i) {
+                    return Column(
+                      children: [
+                        Image.memory(img[i]),
+                        //Text(Globals.liste[i].image),
+                        Text(Globals.liste[i].titre),
+                        Text(Globals.liste[i].taille),
+                        Text(li[i]),
+                        ElevatedButton(
+                          child: const Text('Detail'),
+                          onPressed: () {
+                            Globals.indice = i;
+                            Navigator.pushNamed(context, '/detail');
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
       ),
 
       bottomNavigationBar: BottomNavigationBar(

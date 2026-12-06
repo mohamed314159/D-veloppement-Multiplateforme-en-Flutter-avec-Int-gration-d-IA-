@@ -1,0 +1,574 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finir mes TODO</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#5f6368;--code:#f4f4f6;--line:#dcdce0;--new:#eef4ff;--newb:#3b6fd8;--why:#eefaf1;--whyb:#2e9a51;--warn:#fff6e5;--warnb:#d98a00}
+@media (prefers-color-scheme: dark){:root{--bg:#18181b;--fg:#ececef;--mut:#a1a1aa;--code:#232327;--line:#34343a;--new:#1c2536;--newb:#6f9cf5;--why:#1a2b20;--whyb:#5cc982;--warn:#2e2614;--warnb:#f0b43c}}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:0 16px}
+main{max-width:860px;margin:0 auto;padding:24px 0 80px}
+h1{font-size:1.8em;margin:.2em 0}h2{margin-top:2.2em;padding-top:.6em;border-top:1px solid var(--line)}h3{margin-top:1.6em}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em}
+p code,li code,td code,div code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.cmd{border-left:4px solid var(--mut)}
+.ou{color:var(--mut);margin:.8em 0 .2em;font-size:.95em}
+.todo{font-weight:600;margin-top:1.4em}
+.new,.why,.warn{border-left:4px solid;border-radius:6px;padding:10px 14px;margin:10px 0}
+.new{background:var(--new);border-color:var(--newb)}.why{background:var(--why);border-color:var(--whyb)}.warn{background:var(--warn);border-color:var(--warnb)}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+nav ol{columns:2;gap:24px}nav a{color:inherit}
+body{overflow-wrap:break-word}p code,li code,td code,div code{overflow-wrap:anywhere}td{overflow-wrap:anywhere}
+@media (max-width:600px){nav ol{columns:1}}
+</style></head><body><main>
+<h1>Finir mes TODO</h1>
+<p>Chaque TODO est expliqué : <b>où</b> écrire, <b>quoi</b> écrire, et <b>pourquoi</b>. Seules les lignes à ajouter ou à changer sont montrées ; le reste de ton code ne bouge pas. Aucun style n'est ajouté.</p>
+<div class="new"><b>Bloc bleu</b> : un mot-clé ou un widget que tu n'as pas encore vu, expliqué.</div>
+<div class="why"><b>Bloc vert</b> : pourquoi c'est le bon choix.</div>
+<div class="warn">Bloc orange : un piège à connaître.</div>
+
+<h2>Ce qui est gardé, ce qui est nouveau</h2>
+<table><tr><th>Gardé (ta logique)</th><th>Nouveau</th></tr>
+<tr><td>
+<ul><li><code>Globals</code> : <code>current</code>, <code>liste</code>, <code>panier</code>, <code>indice</code></li>
+<li>Tes pages <code>routeXxx</code>, toutes en <code>StatelessWidget</code></li>
+<li>Tes boucles <code>for (int i = 0; ...)</code></li>
+<li><code>indice</code> rempli avant le <code>pushNamed</code></li>
+<li>Les images en Base64, données par un chemin de fichier</li>
+<li>Ta navigation avec <code>pushNamed</code></li></ul>
+</td><td>
+<ul><li>Le dossier <b>TextField</b> : tes champs de texte lisibles depuis n'importe quel fichier (ton idée)</li>
+<li>Un fichier <b>bd.dart</b> : toutes les lectures et écritures dans la base</li>
+<li>Firebase démarré dans <code>main.dart</code></li></ul>
+</td></tr></table>
+<p>Fais les étapes dans l'ordre. Après chaque étape : lance l'appli, teste, puis fais un commit.</p>
+<p class="ou">Ce code a été vérifié dans un projet de test : il compile sans erreur. Il n'a pas pu être testé avec ta vraie base, qui n'existe pas encore.</p>
+
+<nav><ol>
+<li><a href="#e0">Créer la base Firestore</a></li>
+<li><a href="#e1">L'id en texte</a></li>
+<li><a href="#e2">Anniversaire vide</a></li>
+<li><a href="#e3">Démarrer Firebase</a></li>
+<li><a href="#e4">bd.dart</a></li>
+<li><a href="#e5">Le dossier TextField</a></li>
+<li><a href="#e6">login.dart</a></li>
+<li><a href="#e7">Vérifier le user partout</a></li>
+<li><a href="#e8">liste.dart</a></li>
+<li><a href="#e9">detail.dart</a></li>
+<li><a href="#e10">panier.dart</a></li>
+<li><a href="#e11">profil.dart</a></li>
+<li><a href="#e12">ajout.dart</a></li>
+<li><a href="#e13">Tester et lexique</a></li>
+</ol></nav>
+
+<h2 id="e0">Étape 0 — Créer la base Firestore</h2>
+<p>Tes TODO disent « bd » : il faut d'abord qu'elle existe.</p>
+<ol><li>Va sur <a href="https://console.firebase.google.com">console.firebase.google.com</a> → <b>Créer un projet</b>.</li><li>Menu <b>Firestore Database</b> → <b>Créer une base de données</b> → <b>mode test</b>.</li><li>Dans PowerShell (Node.js est déjà sur ton PC) :</li></ol>
+<pre class="cmd"><code>npm install -g firebase-tools</code></pre>
+<pre class="cmd"><code>firebase login</code></pre>
+<pre class="cmd"><code>dart pub global activate flutterfire_cli</code></pre>
+<p>Puis, dans le dossier du projet :</p>
+<pre class="cmd"><code>cd &quot;C:\Users\user\Desktop\Flutter\TP2\Vêtements\vetements&quot;</code></pre>
+<pre class="cmd"><code>flutterfire configure</code></pre>
+<p>Choisis ton projet et coche <b>windows</b>. Cette commande crée <code>lib/firebase_options.dart</code>. Si <code>flutterfire</code> est introuvable, ferme et rouvre PowerShell.</p>
+<pre class="cmd"><code>flutter pub add firebase_core cloud_firestore</code></pre>
+<p>Windows demande le <b>mode développeur</b> pour les paquets Firebase :</p>
+<pre class="cmd"><code>start ms-settings:developers</code></pre>
+<pre class="cmd"><code>flutter run -d windows</code></pre>
+<p>Le premier lancement est long : Firebase télécharge ses fichiers pour Windows.</p>
+<div class="why"><b>Pourquoi ce choix</b><br>Tu lances sur <b>Windows</b>, pas sur Chrome : ton TODO d'ajout donne l'image par un <b>chemin de fichier</b>, et Chrome n'a pas le droit de lire un fichier à partir de son chemin.</div>
+<div class="new"><b>Nouveau : <code>collection / document / champ</code></b><br>Une <b>collection</b> est un tiroir, un <b>document</b> est une fiche dans ce tiroir, un <b>champ</b> est une ligne de la fiche. Chaque document a un <b>id</b> en texte, créé par Firestore.</div>
+<h3>Les données à créer dans la console</h3>
+<p>Collection <code>users</code> (bouton « ID automatique »), au moins 1 document :</p>
+<table><tr><th>Champ</th><th>Type</th></tr><tr><td>login</td><td>string</td></tr><tr><td>password</td><td>string</td></tr><tr><td>anniversaire</td><td>timestamp (facultatif)</td></tr><tr><td>adresse</td><td>string</td></tr><tr><td>codePostal</td><td>string</td></tr><tr><td>ville</td><td>string</td></tr><tr><td>panier</td><td>array (vide)</td></tr></table>
+<p>Collection <code>vetements</code>, 1 document : <code>image</code>, <code>titre</code>, <code>categorie</code>, <code>taille</code>, <code>marque</code> en <b>string</b>, et <code>prix</code> en <b>number</b>. Pour <code>image</code>, colle la chaîne Base64 de ton vêtement de test (celle de <code>login.dart</code>).</p>
+<div class="warn">⚠️ Écris les noms de champs <b>exactement</b> comme ci-dessus, et crée-les tous : le code les lit directement, un champ manquant fait planter.</div>
+<pre class="cmd"><code>git add .</code></pre>
+<pre class="cmd"><code>git commit -m &quot;Configuration Firebase&quot;</code></pre>
+<h2 id="e1">Étape 1 — L'id en texte</h2>
+<p class="ou">📍 vetement.dart et user.dart : remplace <code>int id;</code></p>
+<pre><code>  String id; // pour la bd</code></pre>
+<div class="why"><b>Pourquoi ce choix</b><br>Firestore donne à chaque document un id en texte, comme <code>aB3xK9pQ...</code>. Un <code>int</code> ne peut pas le contenir.</div>
+<div class="warn">⚠️ Dans <code>panier.dart</code>, <code>Globals.panier[i].id != 0</code> compare maintenant un texte à un nombre : c'est toujours vrai. On s'en occupe à l'étape 10.</div>
+<h2 id="e2">Étape 2 — Anniversaire vide</h2>
+<p class="todo">TODO : <code>//to do variable anniv vide</code></p>
+<p class="ou">📍 user.dart : ajoute <code>?</code> après <code>DateTime</code></p>
+<pre><code>  DateTime? anniversaire;</code></pre>
+<p class="ou">📍 globals.dart : remplace la ligne <code>current</code></p>
+<pre><code>  static User current = new User(&quot;&quot;, &quot;&quot;, &quot;&quot;, null, &quot;&quot;, &quot;&quot;, &quot;&quot;);</code></pre>
+<div class="new"><b>Nouveau : <code>DateTime?</code></b><br>Le <code>?</code> après un type veut dire « peut être vide ». La valeur vide s'appelle <code>null</code>. Tu l'as déjà vu dans <code>Key? key</code>.</div>
+<div class="why"><b>Pourquoi ce choix</b><br><code>DateTime.now()</code> donnait la date du jour comme anniversaire : une fausse information. <code>null</code> veut dire « pas encore d'anniversaire ».</div>
+<p>Change aussi le commentaire en <code>//(DONE) variable anniv vide</code>.</p>
+<h2 id="e3">Étape 3 — Démarrer Firebase (main.dart)</h2>
+<p class="ou">📍 main.dart : en haut, avec tes imports</p>
+<pre><code>import &#x27;package:firebase_core/firebase_core.dart&#x27;;
+import &#x27;firebase_options.dart&#x27;;</code></pre>
+<p class="ou">📍 main.dart : le début et la fin de <code>main</code></p>
+<pre><code>void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(
+    // ton MaterialApp, sans rien changer
+  );
+}</code></pre>
+<div class="new"><b>Nouveau : <code>async / await</code></b><br><code>await</code> veut dire « attends la réponse avant de passer à la ligne suivante ». Une fonction qui contient un <code>await</code> doit avoir <code>async</code>. C'est comme commander au comptoir : tu attends ton plat avant de t'asseoir.</div>
+<div class="new"><b>Nouveau : <code>WidgetsFlutterBinding.ensureInitialized()</code></b><br>Prépare Flutter avant <code>runApp</code>. Obligatoire dès qu'on attend quelque chose avant de lancer l'appli.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Toutes tes pages parlent à la base : elle doit être prête <b>avant</b> la première page.</div>
+<h2 id="e4">Étape 4 — bd.dart (nouveau fichier)</h2>
+<p>Ce fichier n'existe pas encore : crée <code>lib/bd.dart</code> et ajoute les morceaux un par un.</p>
+<div class="why"><b>Pourquoi ce choix</b><br>Plusieurs pages font la même chose : liste, panier et ajout chargent la base ; detail et panier sauvent le panier. Une fonction écrite <b>une seule fois</b> dans un fichier partagé, comme ton <code>Globals</code>, évite de copier le même code partout.</div>
+<h3>4a. Le début</h3>
+<pre><code>import &#x27;package:cloud_firestore/cloud_firestore.dart&#x27;;
+
+import &#x27;globals.dart&#x27;;
+import &#x27;user.dart&#x27;;
+import &#x27;vetement.dart&#x27;;
+
+FirebaseFirestore bd = FirebaseFirestore.instance;</code></pre>
+<div class="new"><b>Nouveau : <code>FirebaseFirestore.instance</code></b><br>La connexion à ta base. On la range dans une variable <code>bd</code> pour écrire moins.</div>
+<h3>4b. Vérifier le user (pour login.dart)</h3>
+<pre><code>// login.dart : cherche le user dans la bd, le met dans Globals.current
+Future&lt;bool&gt; verifierUser(String login, String password) async {
+  var resultat = await bd
+      .collection(&#x27;users&#x27;)
+      .where(&#x27;login&#x27;, isEqualTo: login)
+      .where(&#x27;password&#x27;, isEqualTo: password)
+      .get();
+  if (resultat.docs.isEmpty) {
+    return false;
+  }
+  Map&lt;String, dynamic&gt; d = resultat.docs[0].data();
+  DateTime? anniversaire;
+  if (d[&#x27;anniversaire&#x27;] != null) {
+    anniversaire = (d[&#x27;anniversaire&#x27;] as Timestamp).toDate();
+  }
+  Globals.current = new User(
+    resultat.docs[0].id,
+    d[&#x27;login&#x27;],
+    d[&#x27;password&#x27;],
+    anniversaire,
+    d[&#x27;adresse&#x27;],
+    d[&#x27;codePostal&#x27;],
+    d[&#x27;ville&#x27;],
+  );
+  return true;
+}</code></pre>
+<div class="new"><b>Nouveau : <code>Future&lt;bool&gt;</code></b><br>Un <code>bool</code> qui arrivera <b>plus tard</b>, quand la base aura répondu. On le récupère avec <code>await</code>.</div>
+<div class="new"><b>Nouveau : <code>var</code></b><br>Dart devine tout seul le type de la variable à partir de ce qu'on met dedans.</div>
+<div class="new"><b>Nouveau : <code>collection / where / get</code></b><br><code>collection('users')</code> ouvre le tiroir des users. <code>where('login', isEqualTo: login)</code> garde seulement les fiches dont le login est égal. <code>get()</code> envoie la demande à la base.</div>
+<div class="new"><b>Nouveau : <code>docs / data()</code></b><br><code>resultat.docs</code> est la liste des fiches trouvées. <code>data()</code> donne le contenu d'une fiche.</div>
+<div class="new"><b>Nouveau : <code>Map&lt;String, dynamic&gt;</code></b><br>Une liste de paires « nom → valeur », comme <code>d['login']</code> → <code>"alice"</code>. <code>dynamic</code> veut dire : la valeur peut être de n'importe quel type.</div>
+<div class="new"><b>Nouveau : <code>Timestamp / toDate()</code></b><br>Firestore range les dates dans son propre type, <code>Timestamp</code>. <code>toDate()</code> le transforme en <code>DateTime</code>.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Avec <code>where</code>, on demande à la base <b>seulement</b> le bon user, au lieu de tout télécharger. Si les champs sont vides, la base ne trouve rien : la fonction renvoie <code>false</code>, sans plantage.</div>
+<h3>4c. Charger les vêtements</h3>
+<pre><code>// met a jour Globals.liste depuis la bd
+Future&lt;void&gt; chargerVetements() async {
+  var resultat = await bd.collection(&#x27;vetements&#x27;).get();
+  Globals.liste = [];
+  for (int i = 0; i &lt; resultat.docs.length; i++) {
+    Map&lt;String, dynamic&gt; d = resultat.docs[i].data();
+    Globals.liste.add(
+      new Vetement(
+        resultat.docs[i].id,
+        d[&#x27;image&#x27;],
+        d[&#x27;titre&#x27;],
+        d[&#x27;categorie&#x27;],
+        d[&#x27;taille&#x27;],
+        d[&#x27;marque&#x27;],
+        d[&#x27;prix&#x27;].toDouble(),
+      ),
+    );
+  }
+}</code></pre>
+<div class="new"><b>Nouveau : <code>Future&lt;void&gt;</code></b><br>Une fonction qui prend du temps et ne renvoie rien : on peut l'attendre avec <code>await</code>.</div>
+<div class="why"><b>Pourquoi ce choix</b><br><code>Globals.liste = [];</code> vide la liste avant de la remplir : sinon les vêtements seraient en double à chaque chargement. La boucle est la même que les tiennes. <code>toDouble()</code> : si un prix est rond, comme <code>10</code>, Firestore le renvoie en <code>int</code> ; <code>toDouble()</code> le transforme pour ta classe.</div>
+<h3>4d. Charger le panier</h3>
+<pre><code>// met a jour Globals.panier depuis la bd (user connecte)
+Future&lt;void&gt; chargerPanier() async {
+  var doc = await bd.collection(&#x27;users&#x27;).doc(Globals.current.id).get();
+  Map&lt;String, dynamic&gt;? d = doc.data();
+  List ids = [];
+  if (d != null &amp;&amp; d[&#x27;panier&#x27;] != null) {
+    ids = d[&#x27;panier&#x27;];
+  }
+  Globals.panier = [];
+  for (int i = 0; i &lt; ids.length; i++) {
+    for (int j = 0; j &lt; Globals.liste.length; j++) {
+      if (Globals.liste[j].id == ids[i]) {
+        Globals.panier.add(Globals.liste[j]);
+      }
+    }
+  }
+}</code></pre>
+<div class="new"><b>Nouveau : <code>doc(id)</code></b><br>Ouvre <b>une</b> fiche précise grâce à son id, ici celle du user connecté.</div>
+<div class="new"><b>Nouveau : <code>&amp;&amp;</code></b><br>« et » : les deux conditions doivent être vraies.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Le panier est rangé <b>dans le user</b>, sous forme de liste d'id de vêtements. Chaque user a donc son propre panier. On range les id, pas les vêtements entiers : une image Base64 est lourde, et une fiche Firestore est limitée à 1 Mo. La double boucle retrouve chaque vêtement du panier dans <code>Globals.liste</code>.</div>
+<h3>4e. Tout charger</h3>
+<pre><code>// les vetements d&#x27;abord : le panier en a besoin
+Future&lt;void&gt; chargerTout() async {
+  await chargerVetements();
+  await chargerPanier();
+}</code></pre>
+<div class="why"><b>Pourquoi ce choix</b><br>Le panier cherche ses vêtements dans <code>Globals.liste</code> : la liste doit donc être chargée <b>avant</b>.</div>
+<h3>4f. Sauvegarder</h3>
+<pre><code>// sauvegarde le panier du user connecte
+Future&lt;void&gt; sauverPanier() async {
+  List&lt;String&gt; ids = [];
+  for (int i = 0; i &lt; Globals.panier.length; i++) {
+    ids.add(Globals.panier[i].id);
+  }
+  await bd.collection(&#x27;users&#x27;).doc(Globals.current.id).update({
+    &#x27;panier&#x27;: ids,
+  });
+}
+
+// sauvegarde le profil du user connecte
+Future&lt;void&gt; sauverUser() async {
+  await bd.collection(&#x27;users&#x27;).doc(Globals.current.id).update({
+    &#x27;password&#x27;: Globals.current.password,
+    &#x27;anniversaire&#x27;: Globals.current.anniversaire,
+    &#x27;adresse&#x27;: Globals.current.adresse,
+    &#x27;codePostal&#x27;: Globals.current.codePostal,
+    &#x27;ville&#x27;: Globals.current.ville,
+  });
+}
+
+// insere un vetement
+Future&lt;void&gt; ajouterVetement(Vetement v) async {
+  await bd.collection(&#x27;vetements&#x27;).add({
+    &#x27;image&#x27;: v.image,
+    &#x27;titre&#x27;: v.titre,
+    &#x27;categorie&#x27;: v.categorie,
+    &#x27;taille&#x27;: v.taille,
+    &#x27;marque&#x27;: v.marque,
+    &#x27;prix&#x27;: v.prix,
+  });
+}</code></pre>
+<div class="new"><b>Nouveau : <code>{ &#x27;nom&#x27;: valeur }</code></b><br>Un <code>Map</code> écrit directement : chaque nom de champ avec sa valeur.</div>
+<div class="new"><b>Nouveau : <code>update / add</code></b><br><code>update</code> modifie seulement les champs donnés d'une fiche qui existe. <code>add</code> crée une nouvelle fiche, avec un id automatique.</div>
+<div class="why"><b>Pourquoi ce choix</b><br><code>sauverUser</code> n'envoie pas le login : il ne peut pas être modifié dans ton profil.</div>
+<h2 id="e5">Étape 5 — Le dossier TextField (ton idée)</h2>
+<p>Ton idée : ranger les champs de texte dans le dossier <code>TextField</code>, pour pouvoir lire leurs valeurs depuis d'autres fichiers <code>.dart</code>.</p>
+<p>Ton essai actuel a deux problèmes :</p><ul><li>Le controller vit <b>à l'intérieur</b> du <code>State</code> : un autre fichier ne peut pas l'atteindre.</li><li><code>routeLogin</code> est devenu un <code>State</code> au lieu d'une page, alors que <code>main.dart</code> fait <code>const routeLogin()</code>. Et il a deux <code>build</code> : c'est une erreur.</li></ul>
+<p>La solution reprend ce que tu fais déjà avec <code>Globals</code> : une classe par formulaire, avec des controllers <code>static</code>.</p>
+<p class="ou">📍 TextField/loginForm.dart : remplace ton contenu actuel</p>
+<pre><code>import &#x27;package:flutter/widgets.dart&#x27;;
+
+class LoginForm {
+  static TextEditingController login = TextEditingController();
+  static TextEditingController password = TextEditingController();
+}</code></pre>
+<p class="ou">📍 TextField/profilForm.dart : nouveau fichier</p>
+<pre><code>import &#x27;package:flutter/widgets.dart&#x27;;
+
+class ProfilForm {
+  static TextEditingController login = TextEditingController();
+  static TextEditingController password = TextEditingController();
+  static TextEditingController anniversaire = TextEditingController();
+  static TextEditingController adresse = TextEditingController();
+  static TextEditingController codePostal = TextEditingController();
+  static TextEditingController ville = TextEditingController();
+  static DateTime? date; // la date choisie dans le calendrier
+}
+
+// une date en texte jour/mois/annee, &quot;&quot; si pas de date
+String texteDate(DateTime? d) {
+  if (d == null) {
+    return &quot;&quot;;
+  }
+  return &quot;${d.day}/${d.month}/${d.year}&quot;;
+}</code></pre>
+<p class="ou">📍 TextField/ajoutForm.dart : nouveau fichier</p>
+<pre><code>import &#x27;package:flutter/widgets.dart&#x27;;
+
+class AjoutForm {
+  static TextEditingController titre = TextEditingController();
+  static TextEditingController image = TextEditingController();
+  static TextEditingController categorie = TextEditingController();
+  static TextEditingController taille = TextEditingController();
+  static TextEditingController marque = TextEditingController();
+  static TextEditingController prix = TextEditingController();
+}</code></pre>
+<div class="new"><b>Nouveau : <code>TextEditingController</code></b><br>La « télécommande » d'un <code>TextField</code>. On la branche avec <code>TextField(controller: LoginForm.login)</code>. Ensuite, <code>.text</code> lit ou écrit le texte du champ, et <code>.clear()</code> le vide.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Grâce à <code>static</code>, comme <code>Globals.indice</code>, n'importe quel fichier peut écrire <code>LoginForm.login.text</code>. Contrepartie : les valeurs restent tant que l'appli tourne. C'est pourquoi on vide les champs à la déconnexion et après un ajout.</div>
+<div class="why"><b>Pourquoi ce choix</b><br><code>texteDate</code> est rangé avec le profil : il transforme la date en texte pour l'afficher dans le champ. On le réutilise deux fois à l'étape 11.</div>
+<h2 id="e6">Étape 6 — login.dart</h2>
+<h3>Remettre la page comme les autres</h3>
+<p class="ou">📍 login.dart : remplace <code>class routeLogin extends State&lt;LoginForm&gt; {</code></p>
+<pre><code>class routeLogin extends StatelessWidget {
+  const routeLogin({Key? key}) : super(key: key);</code></pre>
+<p>Supprime ensuite :</p><ul><li><code>myController</code> et la fonction <code>dispose</code> : les controllers sont maintenant dans <code>LoginForm</code> ;</li><li>le premier <code>build</code>, celui qui retourne seulement un <code>TextField</code> ;</li><li>les deux <code>Globals.panier.add(...)</code> et <code>Globals.liste.add(...)</code> de test : les données viennent maintenant de la base. Garde la chaîne Base64 pour la console (étape 0).</li><li>l'import <code>vetement.dart' as v</code>, devenu inutile.</li></ul>
+<p class="ou">📍 login.dart : imports (remplace <code>globals.dart</code> et <code>vetement.dart</code>)</p>
+<pre><code>import &#x27;TextField/loginForm.dart&#x27;;
+import &#x27;bd.dart&#x27;;</code></pre>
+<p class="todo">TODO : <code>//(TODO) obfusquement de champs</code></p>
+<p class="ou">📍 sous <code>// champs de saisie login</code></p>
+<pre><code>          TextField(controller: LoginForm.login),</code></pre>
+<p class="ou">📍 sous le TODO d'obfuscation</p>
+<pre><code>          TextField(controller: LoginForm.password, obscureText: true),</code></pre>
+<div class="new"><b>Nouveau : <code>obscureText: true</code></b><br>Remplace chaque lettre tapée par un point.</div>
+<p class="todo">TODO : <code>// (TODO) verifie l&#x27;existance du user dans la bd et le mettre dans Globals.current, sinon affiche dans console qq chose et reste sur /login</code></p>
+<p class="ou">📍 le <code>onPressed</code> du bouton login</p>
+<pre><code>            onPressed: () async {
+              bool existe = await verifierUser(
+                LoginForm.login.text,
+                LoginForm.password.text,
+              );
+              if (!existe) {
+                print(&quot;utilisateur inconnu&quot;);
+                return;
+              }
+              if (!context.mounted) return;
+              Navigator.pushNamed(context, &#x27;/liste&#x27;);
+            },</code></pre>
+<div class="new"><b>Nouveau : <code>context.mounted</code></b><br>Après un <code>await</code>, la page a peut-être été fermée pendant l'attente. On vérifie qu'elle existe encore avant de changer de page.</div>
+<div class="why"><b>Pourquoi ce choix</b><br><code>return</code> arrête le bouton <b>avant</b> le <code>pushNamed</code> : on reste donc sur /login, comme le demande ton TODO. <code>verifierUser</code> a déjà rempli <code>Globals.current</code>.</div>
+<h2 id="e7">Étape 7 — Vérifier le user dans chaque page</h2>
+<p class="todo">TODO : <code>//(TODO) a chaque load du site verifie si user sinon /login</code></p>
+<p>Dans <b>liste, detail, panier, profil et ajout</b>, en première ligne du <code>build</code> :</p>
+<p class="ou">📍 première ligne de chaque <code>build</code></p>
+<pre><code>    if (Globals.current.login == &quot;&quot;) {
+      return const routeLogin();
+    }</code></pre>
+<p class="ou">📍 en haut des 5 fichiers (et <code>globals.dart</code> s'il manque)</p>
+<pre><code>import &#x27;login.dart&#x27;;</code></pre>
+<div class="why"><b>Pourquoi ce choix</b><br>Flutter interdit de changer de page <b>pendant</b> qu'il dessine une page (<code>build</code>). Au lieu de naviguer vers /login, on <b>affiche directement</b> la page de login. Après la connexion, ton <code>pushNamed('/liste')</code> repart normalement. <code>login == ""</code> : c'est la valeur du user vide dans <code>Globals</code>.</div>
+<h2 id="e8">Étape 8 — liste.dart</h2>
+<p class="todo">TODO : <code>//(TODO) a chaque load de cette page mettre a jour la variable vetements à partir de la bd / panier a partir du user connecte</code></p>
+<p>Problème : la base met du temps à répondre, et <code>build</code> ne peut pas attendre (il n'est pas <code>async</code>). La solution : un widget qui attend pour toi.</p>
+<p class="ou">📍 liste.dart : remplace <code>body: Column(...)</code></p>
+<pre><code>      body: FutureBuilder(
+        future: chargerTout(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return Text(&quot;chargement...&quot;);
+          }
+          if (snapshot.hasError) {
+            return Text(&quot;erreur : ${snapshot.error}&quot;);
+          }
+          // ICI : tes deux boucles (img et li), déplacées
+          return Column(
+            // ICI : ta Column actuelle, sans rien changer
+          );
+        },
+      ),</code></pre>
+<div class="new"><b>Nouveau : <code>FutureBuilder</code></b><br>Un widget qui affiche une chose pendant le chargement, puis ton écran quand c'est fini. <code>future</code> : ce qu'il attend. <code>builder</code> : ce qu'il affiche.</div>
+<div class="new"><b>Nouveau : <code>snapshot</code></b><br>L'état du chargement. <code>connectionState</code> vaut <code>ConnectionState.done</code> quand c'est fini. <code>hasError</code> est vrai si la base a renvoyé une erreur, et <code>error</code> la décrit.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Tes deux boucles <code>img</code> et <code>li</code> passent <b>dans</b> le <code>builder</code>, avant le <code>return</code> : elles doivent décoder les vêtements <b>après</b> le chargement, sinon elles travailleraient sur une liste vide ou ancienne.</div>
+<p>Supprime aussi <code>import 'vetement.dart' as v;</code> et ajoute <code>import 'bd.dart';</code>.</p>
+<h2 id="e9">Étape 9 — detail.dart</h2>
+<p class="todo">TODO : <code>//(TODO) Sauvegarder immediatement le panier dans la bd</code></p>
+<p class="ou">📍 le <code>onPressed</code> de « Ajouter au panier »</p>
+<pre><code>            onPressed: () async {
+              Globals.panier.add(Globals.liste[Globals.indice]);
+              await sauverPanier();
+            },</code></pre>
+<p>Ajoute <code>import 'bd.dart';</code> en haut.</p>
+<div class="why"><b>Pourquoi ce choix</b><br>Sauvegarder tout de suite : si l'appli se ferme, le panier est déjà dans la base. Et la page panier le relit depuis la base (étape 10).</div>
+<h2 id="e10">Étape 10 — panier.dart</h2>
+<p class="todo">TODO : <code>//(TODO) a chaque load mettre le panier a jour depuis la bd + les vetements</code></p>
+<p>Le même <code>FutureBuilder</code> qu'à l'étape 8. Tes trois boucles (<code>img</code>, <code>li</code>, <code>total</code>) et <code>totals</code> passent dans le <code>builder</code>, avant le <code>return</code> de ta Column.</p>
+<p class="todo">TODO : <code>//(TODO) AFFICHER LE TOTAL</code></p>
+<p><b>Tu l'as déjà fait</b> avec <code>Text(totals)</code> : passe-le en <code>(DONE)</code>. Une amélioration :</p>
+<p class="ou">📍 remplace <code>total.toString()</code></p>
+<pre><code>          String totals = total.toStringAsFixed(2);</code></pre>
+<div class="new"><b>Nouveau : <code>toStringAsFixed(2)</code></b><br>Transforme le nombre en texte avec exactement 2 chiffres après la virgule.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>En informatique, <code>0.1 + 0.2</code> donne <code>0.30000000000000004</code>. Avec 2 chiffres, ton total s'affiche proprement.</div>
+<h3>Le bouton X</h3>
+<p class="ou">📍 le <code>onPressed</code> du bouton X</p>
+<pre><code>                          onPressed: () async {
+                            Globals.panier.remove(Globals.panier[i]);
+                            await sauverPanier();
+                            if (!context.mounted) return;
+                            Navigator.pushNamed(context, &#x27;/panier&#x27;);
+                          },</code></pre>
+<div class="why"><b>Pourquoi ce choix</b><br><b>Indispensable</b> : ta page recharge le panier depuis la base à chaque ouverture. Sans <code>sauverPanier()</code>, le vêtement supprimé reviendrait aussitôt.</div>
+<h3>Les conditions <code>id != 0</code></h3>
+<p>Supprime les 4 <code>if (Globals.panier[i].id != 0)</code> (garde les widgets qu'ils protègent).</p>
+<div class="why"><b>Pourquoi ce choix</b><br>Elles cachaient ton faux vêtement d'id 0, ajouté dans <code>login.dart</code>. Il a disparu à l'étape 6, et l'id est maintenant du texte : ces conditions ne servent plus à rien.</div>
+<p>Ajoute <code>import 'bd.dart';</code> en haut.</p>
+<h2 id="e11">Étape 11 — profil.dart</h2>
+<p class="ou">📍 profil.dart : imports</p>
+<pre><code>import &#x27;package:flutter/services.dart&#x27;;
+
+import &#x27;TextField/loginForm.dart&#x27;;
+import &#x27;TextField/profilForm.dart&#x27;;
+import &#x27;bd.dart&#x27;;
+import &#x27;globals.dart&#x27;;
+import &#x27;login.dart&#x27;;
+import &#x27;user.dart&#x27;;</code></pre>
+<p class="todo">TODO : <code>//(TODO) remplir les textes field avec les valeurs appropriées</code></p>
+<p class="ou">📍 dans <code>build</code>, après la vérification du user, avant le <code>return</code></p>
+<pre><code>    ProfilForm.login.text = Globals.current.login;
+    ProfilForm.password.text = Globals.current.password;
+    ProfilForm.date = Globals.current.anniversaire;
+    ProfilForm.anniversaire.text = texteDate(ProfilForm.date);
+    ProfilForm.adresse.text = Globals.current.adresse;
+    ProfilForm.codePostal.text = Globals.current.codePostal;
+    ProfilForm.ville.text = Globals.current.ville;</code></pre>
+<div class="why"><b>Pourquoi ce choix</b><br>Ce sont tes commentaires <code>/*value = user.login*/</code>, en vrai code. Dans <code>build</code>, les champs reprennent les valeurs de <code>Globals.current</code> à chaque ouverture : ce qui n'a pas été validé est annulé.</div>
+<p class="todo">TODO : <code>//(TODO) rendre impossible à modifier</code></p>
+<pre><code>          TextField(controller: ProfilForm.login, readOnly: true),</code></pre>
+<div class="new"><b>Nouveau : <code>readOnly: true</code></b><br>Le champ s'affiche, mais on ne peut pas taper dedans.</div>
+<p class="todo">TODO : <code>//(TODO) rendre offusqué</code></p>
+<pre><code>          TextField(controller: ProfilForm.password, obscureText: true),</code></pre>
+<p class="todo">TODO : <code>//(TODO) date avec calendrier</code></p>
+<pre><code>          TextField(
+            controller: ProfilForm.anniversaire,
+            readOnly: true,
+            onTap: () async {
+              DateTime depart = DateTime(2000);
+              DateTime? ancienne = ProfilForm.date;
+              if (ancienne != null) {
+                depart = ancienne;
+              }
+              DateTime? choix = await showDatePicker(
+                context: context,
+                initialDate: depart,
+                firstDate: DateTime(1900),
+                lastDate: DateTime.now(),
+              );
+              if (choix != null) {
+                ProfilForm.date = choix;
+                ProfilForm.anniversaire.text = texteDate(choix);
+              }
+            },
+          ),</code></pre>
+<div class="new"><b>Nouveau : <code>onTap</code></b><br>Ce qui se passe quand on clique sur le champ.</div>
+<div class="new"><b>Nouveau : <code>showDatePicker</code></b><br>Ouvre un calendrier et renvoie la date choisie, ou <code>null</code> si on annule. <code>firstDate</code> et <code>lastDate</code> bornent les dates possibles ; <code>initialDate</code> est la date affichée à l'ouverture.</div>
+<div class="why"><b>Pourquoi ce choix</b><br><code>readOnly</code> : on veut une vraie date, pas un texte tapé à la main. La copie <code>ancienne</code> existe parce que Dart refuse d'utiliser directement une variable <code>static</code> qui peut être <code>null</code> ; une variable locale vérifiée par un <code>if</code>, il l'accepte.</div>
+<p class="todo">TODO : <code>//clavier acceptant que les nombres</code></p>
+<pre><code>          TextField(
+            controller: ProfilForm.codePostal,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          ),</code></pre>
+<div class="new"><b>Nouveau : <code>keyboardType</code></b><br>Le clavier à l'écran d'un téléphone : ici, seulement les chiffres.</div>
+<div class="new"><b>Nouveau : <code>inputFormatters / FilteringTextInputFormatter.digitsOnly</code></b><br>Filtre ce qu'on tape : seuls les chiffres passent. Il vient de <code>package:flutter/services.dart</code>.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Sur Windows, il n'y a pas de clavier à l'écran : <code>keyboardType</code> ne change rien. C'est <code>digitsOnly</code> qui bloque vraiment les lettres. Avec les deux, ça marche partout.</div>
+<p>Et les deux autres champs :</p>
+<p class="ou">📍 sous « Addresse »</p>
+<pre><code>          TextField(controller: ProfilForm.adresse),</code></pre>
+<p class="ou">📍 sous « Ville »</p>
+<pre><code>          TextField(controller: ProfilForm.ville),</code></pre>
+<p class="todo">TODO : <code>//bd  (bouton Valider)</code></p>
+<pre><code>            onPressed: () async {
+              Globals.current.password = ProfilForm.password.text;
+              Globals.current.anniversaire = ProfilForm.date;
+              Globals.current.adresse = ProfilForm.adresse.text;
+              Globals.current.codePostal = ProfilForm.codePostal.text;
+              Globals.current.ville = ProfilForm.ville.text;
+              await sauverUser();
+              if (!context.mounted) return;
+              Navigator.pushNamed(context, &#x27;/profil&#x27;);
+            },</code></pre>
+<div class="why"><b>Pourquoi ce choix</b><br>On met d'abord à jour <code>Globals.current</code> (la mémoire de l'appli), puis la base. Ton <code>pushNamed('/profil')</code> rouvre la page, qui se remplit avec les nouvelles valeurs.</div>
+<p class="todo">TODO : <code>//déconnecter l&#x27;utilisateur</code></p>
+<pre><code>            onPressed: () {
+              Globals.current = new User(&quot;&quot;, &quot;&quot;, &quot;&quot;, null, &quot;&quot;, &quot;&quot;, &quot;&quot;);
+              Globals.panier = [];
+              LoginForm.login.clear();
+              LoginForm.password.clear();
+              Navigator.pushNamedAndRemoveUntil(context, &#x27;/login&#x27;, (route) =&gt; false);
+            },</code></pre>
+<div class="new"><b>Nouveau : <code>pushNamedAndRemoveUntil(..., (route) =&gt; false)</code></b><br>Ouvre /login et supprime <b>toutes</b> les pages ouvertes derrière. <code>(route) => false</code> veut dire « n'en garde aucune ».</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Avec <code>pushNamed</code>, la flèche retour ramènerait au profil de l'ancien user, toujours affiché. Ici, il n'y a plus de retour possible. Vider <code>LoginForm</code> évite de retrouver ses identifiants déjà tapés.</div>
+<h2 id="e12">Étape 12 — ajout.dart</h2>
+<p class="ou">📍 ajout.dart : imports à ajouter</p>
+<pre><code>import &#x27;dart:convert&#x27;;
+import &#x27;dart:io&#x27;;
+import &#x27;dart:typed_data&#x27;;
+
+import &#x27;TextField/ajoutForm.dart&#x27;;
+import &#x27;bd.dart&#x27;;
+import &#x27;globals.dart&#x27;;
+import &#x27;login.dart&#x27;;
+import &#x27;vetement.dart&#x27;;</code></pre>
+<p>Branche chaque champ sur son controller :</p>
+<p class="ou">📍 chacun sous son <code>Text</code> de titre</p>
+<pre><code>          TextField(controller: AjoutForm.titre),
+          TextField(controller: AjoutForm.image),
+          TextField(controller: AjoutForm.categorie),
+          TextField(controller: AjoutForm.taille),
+          TextField(controller: AjoutForm.marque),</code></pre>
+<p class="todo">TODO : <code>//(TODO) clavier adapté au prix</code></p>
+<pre><code>          TextField(
+            controller: AjoutForm.prix,
+            keyboardType: TextInputType.numberWithOptions(decimal: true),
+          ),</code></pre>
+<div class="new"><b>Nouveau : <code>TextInputType.numberWithOptions(decimal: true)</code></b><br>Un clavier de chiffres <b>avec</b> la virgule, pour les centimes.</div>
+<p class="todo">TODO : <code>// (TODO) insertion du vetement dans la base + //(TODO) l&#x27;utilisateur donne le path mais doit être mis en base 64</code></p>
+<p class="ou">📍 le <code>onPressed</code> de « Valider »</p>
+<pre><code>            onPressed: () async {
+              double? prix = double.tryParse(AjoutForm.prix.text);
+              if (prix == null) {
+                print(&quot;prix invalide&quot;);
+                return;
+              }
+              File fichier = File(AjoutForm.image.text);
+              if (!fichier.existsSync()) {
+                print(&quot;image introuvable&quot;);
+                return;
+              }
+              Uint8List octets = await fichier.readAsBytes();
+              String image = base64Encode(octets);
+              await ajouterVetement(
+                new Vetement(
+                  &quot;&quot;,
+                  image,
+                  AjoutForm.titre.text,
+                  AjoutForm.categorie.text,
+                  AjoutForm.taille.text,
+                  AjoutForm.marque.text,
+                  prix,
+                ),
+              );
+              AjoutForm.titre.clear();
+              AjoutForm.image.clear();
+              AjoutForm.categorie.clear();
+              AjoutForm.taille.clear();
+              AjoutForm.marque.clear();
+              AjoutForm.prix.clear();
+              if (!context.mounted) return;
+              Navigator.pushNamed(context, &#x27;/ajout&#x27;);
+            },</code></pre>
+<div class="new"><b>Nouveau : <code>double.tryParse</code></b><br>Essaie de transformer un texte en nombre. Renvoie <code>null</code> si ce n'est pas un nombre, au lieu de planter. D'où le type <code>double?</code>.</div>
+<div class="new"><b>Nouveau : <code>File / existsSync / readAsBytes</code></b><br><code>File(chemin)</code> désigne un fichier de ton PC (<code>dart:io</code>). <code>existsSync()</code> vérifie qu'il existe. <code>readAsBytes()</code> lit son contenu en octets.</div>
+<div class="new"><b>Nouveau : <code>base64Encode</code></b><br>L'inverse de ton <code>base64Decode</code> : octets → texte Base64.</div>
+<div class="why"><b>Pourquoi ce choix</b><br>Les deux vérifications affichent un message dans la console au lieu de planter. L'id vaut <code>""</code> : Firestore en crée un vrai. Les <code>clear()</code> vident le formulaire, sinon ton <code>pushNamed('/ajout')</code> rouvrirait la page avec les anciennes valeurs.</div>
+<div class="warn">⚠️ Prix : écris un <b>point</b>, comme <code>9.99</code> ; <code>9,99</code> donne « prix invalide ». Chemin : « Copier en tant que chemin » dans l'Explorateur ajoute des guillemets, retire-les. Image : moins de 700 Ko, car le Base64 grossit l'image d'un tiers et une fiche Firestore est limitée à 1 Mo.</div>
+<p class="todo">TODO : <code>//(TODO) a chaque load mettre le panier a jour depuis la bd + les vetements</code></p>
+<p class="ou">📍 dans <code>build</code>, après la vérification du user</p>
+<pre><code>    chargerTout();</code></pre>
+<div class="warn">⚠️ Fait comme demandé, mais <b>inutile ici</b> : cette page n'affiche ni la liste ni le panier, et la page liste recharge déjà tout. Sans <code>await</code>, le chargement se fait en arrière-plan sans bloquer la page. Tu peux aussi supprimer ce TODO.</div>
+<p>Pour finir, passe chaque <code>(TODO)</code> réalisé en <code>(DONE)</code>.</p>
+<h2 id="e13">Tester et commiter</h2>
+<ol><li>Mauvais login → « utilisateur inconnu » dans la console, on reste sur la page. Champs vides → pas de plantage.</li><li>Bon login → la liste affiche « chargement... » puis le vêtement de la base.</li><li>Detail → « Ajouter au panier » → dans la console Firestore, le champ <code>panier</code> du user contient l'id.</li><li>Panier → le total s'affiche ; X → le vêtement disparaît et ne revient pas.</li><li>Profil → les champs sont remplis ; le calendrier s'ouvre ; le code postal refuse les lettres ; Valider → la console Firestore change.</li><li>Ajout → chemin d'une image → Valider → le vêtement apparaît dans la liste.</li><li>Se déconnecter → la flèche retour ne ramène plus au profil.</li></ol>
+<pre class="cmd"><code>git add .</code></pre>
+<pre class="cmd"><code>git commit -m &quot;TODO completes avec Firestore&quot;</code></pre>
+<pre class="cmd"><code>git push</code></pre>
+<h2>Lexique des nouveaux mots</h2><table><tr><th>Mot</th><th>En une phrase</th></tr>
+<tr><td><code>async / await</code></td><td>attendre une réponse avant de continuer</td></tr>
+<tr><td><code>Future&lt;T&gt;</code></td><td>une valeur de type T qui arrivera plus tard</td></tr>
+<tr><td><code>var</code></td><td>Dart devine le type</td></tr>
+<tr><td><code>Type? / null</code></td><td>une variable qui peut être vide</td></tr>
+<tr><td><code>Map&lt;String, dynamic&gt;</code></td><td>des paires nom → valeur</td></tr>
+<tr><td><code>&amp;&amp;</code></td><td>« et » entre deux conditions</td></tr>
+<tr><td><code>collection / doc / where / get</code></td><td>tiroir, fiche, filtre, envoyer la demande</td></tr>
+<tr><td><code>update / add</code></td><td>modifier une fiche / créer une fiche</td></tr>
+<tr><td><code>Timestamp / toDate()</code></td><td>la date de Firestore / sa conversion en DateTime</td></tr>
+<tr><td><code>TextEditingController</code></td><td>la télécommande d’un TextField (.text, .clear())</td></tr>
+<tr><td><code>obscureText</code></td><td>cache les lettres</td></tr>
+<tr><td><code>readOnly</code></td><td>champ non modifiable</td></tr>
+<tr><td><code>onTap</code></td><td>action au clic sur le champ</td></tr>
+<tr><td><code>showDatePicker</code></td><td>ouvre un calendrier</td></tr>
+<tr><td><code>keyboardType</code></td><td>type de clavier à l’écran</td></tr>
+<tr><td><code>FilteringTextInputFormatter.digitsOnly</code></td><td>n’accepte que les chiffres</td></tr>
+<tr><td><code>FutureBuilder / snapshot</code></td><td>affiche un écran d’attente puis ton écran</td></tr>
+<tr><td><code>context.mounted</code></td><td>la page existe-t-elle encore ?</td></tr>
+<tr><td><code>pushNamedAndRemoveUntil</code></td><td>ouvre une page et ferme toutes les autres</td></tr>
+<tr><td><code>toStringAsFixed(2)</code></td><td>nombre → texte avec 2 décimales</td></tr>
+<tr><td><code>double.tryParse</code></td><td>texte → nombre, ou null</td></tr>
+<tr><td><code>File / existsSync / readAsBytes</code></td><td>lire un fichier du PC</td></tr>
+<tr><td><code>base64Encode</code></td><td>octets → texte Base64</td></tr>
+</table></main></body></html>

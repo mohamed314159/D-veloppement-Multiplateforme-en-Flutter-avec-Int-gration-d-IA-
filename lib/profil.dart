@@ -1,40 +1,95 @@
 //(TODO)
 import 'package:flutter/material.dart';
 
+// ignore: unused_import
+import 'login.dart';
+//import 'Globals.dart';
+
+import 'package:flutter/services.dart';
+
+import 'TextField/loginForm.dart';
+import 'TextField/profilForm.dart';
+import 'bd.dart';
+import 'globals.dart';
+import 'login.dart';
+import 'user.dart';
+
 class routeProfil extends StatelessWidget {
   const routeProfil({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    //(DONE) a chaque load du site verifie si user sinon /login
+    if (Globals.current.login == "") {
+      return const routeLogin();
+    }
+    //(DONE) remplir les textes field avec les valeurs appropriées
+    ProfilForm.login.text = Globals.current.login;
+    ProfilForm.password.text = Globals.current.password;
+    ProfilForm.date = Globals.current.anniversaire;
+    ProfilForm.anniversaire.text = texteDate(ProfilForm.date);
+    ProfilForm.adresse.text = Globals.current.adresse;
+    ProfilForm.codePostal.text = Globals.current.codePostal;
+    ProfilForm.ville.text = Globals.current.ville;
     return Scaffold(
-      //(TODO) a chaque load du site verifie si user sinon /login
       appBar: AppBar(title: const Text("")),
       body: Column(
         children: [
-          Text("Page de vôtre profil achat en ligne.", style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            "Page de vôtre profil achat en ligne.",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           Text("Login", style: TextStyle(fontWeight: FontWeight.bold)),
-          //(TODO) remplir les textes field avec les valeurs appropriées
+
           TextField(
-            /*value = user.login*/
-          ), //(TODO) rendre impossible à modifier
+            controller: ProfilForm.login,
+            readOnly: true,
+          ), //(DONE) rendre impossible à modifier
           Text("Password", style: TextStyle(fontWeight: FontWeight.bold)),
-          TextField(/*value = user.password*/), //(TODO) rendre offusqué
+          TextField(controller: ProfilForm.password, obscureText: true),
+          //(DONE) rendre offusqué
           Text("Anniversaire", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(
-            /*value = user.anniversaire*/
-          ), //(TODO) date avec calendrier
+            controller: ProfilForm.anniversaire,
+            readOnly: true,
+            onTap: () async {
+              DateTime depart = DateTime(2000);
+              DateTime? ancienne = ProfilForm.date;
+              if (ancienne != null) {
+                depart = ancienne;
+              }
+              DateTime? choix = await showDatePicker(
+                context: context,
+                initialDate: depart,
+                firstDate: DateTime(1900),
+                lastDate: DateTime.now(),
+              );
+              if (choix != null) {
+                ProfilForm.date = choix;
+                ProfilForm.anniversaire.text = texteDate(choix);
+              }
+            },
+          ), //(DONE) date avec calendrier
           Text("Addresse", style: TextStyle(fontWeight: FontWeight.bold)),
-          TextField(/*value = user.addresse*/),
+          TextField(controller: ProfilForm.adresse),
           Text("Code postal", style: TextStyle(fontWeight: FontWeight.bold)),
           TextField(
-            /*value = user.codepostal,*/
-          ), //clavier acceptant que les nombres
+            controller: ProfilForm.codePostal,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          ), //(DONE) clavier acceptant que les nombres
           Text("Ville", style: TextStyle(fontWeight: FontWeight.bold)),
-          TextField(/*value = user.ville*/),
+          TextField(controller: ProfilForm.ville),
           ElevatedButton(
             child: const Text('Valider'),
-            onPressed: () {
-              //bd
+            onPressed: () async {
+              Globals.current.password = ProfilForm.password.text;
+              Globals.current.anniversaire = ProfilForm.date;
+              Globals.current.adresse = ProfilForm.adresse.text;
+              Globals.current.codePostal = ProfilForm.codePostal.text;
+              Globals.current.ville = ProfilForm.ville.text;
+              await sauverUser();
+              if (!context.mounted) return;
               Navigator.pushNamed(context, '/profil');
             },
           ),
@@ -47,8 +102,15 @@ class routeProfil extends StatelessWidget {
           ElevatedButton(
             child: const Text('Se déconnecter'),
             onPressed: () {
-              //déconnecter l'utilisateur
-              Navigator.pushNamed(context, '/login');
+              Globals.current = new User("", "", "", null, "", "", "");
+              Globals.panier = [];
+              LoginForm.login.clear();
+              LoginForm.password.clear();
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/login',
+                (route) => false,
+              );
             },
           ),
         ],

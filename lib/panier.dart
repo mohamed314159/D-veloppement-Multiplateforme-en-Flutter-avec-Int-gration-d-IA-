@@ -1,9 +1,12 @@
 //(TODO)
 import 'package:flutter/material.dart';
+import 'package:vetements/bd.dart';
 
 import 'dart:convert';
 import 'dart:typed_data';
 
+// ignore: unused_import
+import 'login.dart';
 import 'globals.dart';
 
 class routePanier extends StatelessWidget {
@@ -11,21 +14,11 @@ class routePanier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<Uint8List> img = [];
-    for (int i = 0; i < Globals.panier.length; i++) {
-      img.add(base64.decode(Globals.panier[i].image));
+    //(DONE) a chaque load du site verifie si user sinon /login
+    if (Globals.current.login == "") {
+      return const routeLogin();
     }
-    List<String> li = [];
-    for (int i = 0; i < Globals.panier.length; i++) {
-      li.add(Globals.panier[i].prix.toString());
-    }
-    double total = 0;
-    for (int i = 0; i < Globals.panier.length; i++) {
-      total += Globals.panier[i].prix;
-    }
-    String totals = total.toString();
     return Scaffold(
-      //(TODO) a chaque load du site verifie si user sinon /login
       //(TODO) a chaque load mettre le panier a jour depuis la bd
       //(TODO) a chaque load mettre les vetements a jour depuis la bd
       appBar: AppBar(
@@ -34,42 +27,68 @@ class routePanier extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: Globals.panier.length,
-              itemBuilder: (context, i) {
-                return Column(
-                  children: [
-                    Image.memory(img[i]),
-                    //Text(Globals.liste[i].image),
-                    if (Globals.panier[i].id != 0)
-                      Text(Globals.panier[i].titre),
-                    if (Globals.panier[i].id != 0)
-                      Text(Globals.panier[i].taille),
-                    if (Globals.panier[i].id != 0) Text(li[i]),
-                    if (Globals.panier[i].id != 0)
-                      ElevatedButton(
-                        child: const Text('X'),
-                        onPressed: () {
-                          Globals.panier.remove(Globals.panier[i]);
-                          Navigator.pushNamed(context, '/panier');
-                        },
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-          Text(
-            "Total de tout les vêtements du panier :",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Text(totals),
-        ],
+      body: FutureBuilder(
+        future: chargerTout(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return Text("chargement...");
+          }
+          if (snapshot.hasError) {
+            return Text("erreur : ${snapshot.error}");
+          }
+          List<Uint8List> img = [];
+          for (int i = 0; i < Globals.panier.length; i++) {
+            img.add(base64.decode(Globals.panier[i].image));
+          }
+          List<String> li = [];
+          for (int i = 0; i < Globals.panier.length; i++) {
+            li.add(Globals.panier[i].prix.toString());
+          }
+          double total = 0;
+          for (int i = 0; i < Globals.panier.length; i++) {
+            total += Globals.panier[i].prix;
+          }
+          String totals = total.toStringAsFixed(2);
+          return Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  itemCount: Globals.panier.length,
+                  itemBuilder: (context, i) {
+                    return Column(
+                      children: [
+                        Image.memory(img[i]),
+                        //Text(Globals.liste[i].image),
+                        if (Globals.panier[i].id != 0)
+                          Text(Globals.panier[i].titre),
+                        if (Globals.panier[i].id != 0)
+                          Text(Globals.panier[i].taille),
+                        if (Globals.panier[i].id != 0) Text(li[i]),
+                        if (Globals.panier[i].id != 0)
+                          ElevatedButton(
+                            child: const Text('X'),
+                            onPressed: () async {
+                            Globals.panier.remove(Globals.panier[i]);
+                            await sauverPanier();
+                            if (!context.mounted) return;
+                            Navigator.pushNamed(context, '/panier');
+                          },
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              //(DONE) AFFICHER LE TOTAL
+              Text(
+                "Total de tout les vêtements du panier :",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(totals),
+            ],
+          );
+        },
       ),
-      //(TODO) AFFICHER LE TOTAL
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(

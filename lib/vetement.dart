@@ -1,5 +1,5 @@
 class Vetement {
-  int id; // pour la bd
+  String id; // pour la bd
   String image;
   String titre;
   String categorie;
